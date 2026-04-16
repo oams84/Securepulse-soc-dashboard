@@ -129,6 +129,69 @@ http://127.0.0.1:5000
 
 ```
 
+## 📥 Uploading Logs
+
+SecurePulse allows users to upload log data for threat detection and analysis.
+
+### Supported Format
+
+Logs must be uploaded as a **CSV file** with the following columns:
+
+device_name,event_type,severity,source_ip,destination_ip,event_time
+
+### Example Log Entry
+
+Vital Signs Monitor D4,malware_detected,High,10.0.0.5,185.22.1.10,2026-04-15 13:25:00
+
+---
+
+### 📂 Steps to Upload Logs
+
+- Start the application:
+
+```bash
+   python app.py
+
+```
+
+- Open the web interface:
+
+```bash
+<http://127.0.0.1:5000>
+
+```
+
+- Navigate to:
+👉 Upload Logs
+   Select your CSV file
+   Click Upload
+
+---
+🔍 What Happens After Upload
+
+Once logs are uploaded, SecurePulse will:
+
+- Store logs in the database
+- Analyze events for suspicious activity
+
+Detect:
+
+- Malware activity
+- Brute-force login attempts
+- Suspicious IP communication (IOC match)
+- Anomalous behavior patterns
+- Generate alerts mapped to MITRE ATT&CK
+
+---
+
+⚠️ Notes
+
+Ensure timestamps follow this format:
+
+YYYY-MM-DD HH:MM:SS
+
+---
+
 ### 🧪 Real-World Use Cases
 
 - Monitor hospital-connected devices for cybersecurity risks
