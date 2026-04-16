@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecurePulse</title>
+
+    <style>
+        :root {
+            --bg: #0b1324;
+            --panel: #162033;
+            --panel-2: #1b263b;
+            --border: #2b3a55;
+            --text: #e5eefc;
+            --muted: #94a3b8;
+            --blue: #38bdf8;
+            --green: #22c55e;
+            --orange: #f59e0b;
+            --red: #ef4444;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+            --radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(56, 189, 248, 0.08), transparent 25%),
+                linear-gradient(180deg, #091122 0%, var(--bg) 100%);
+            color: var(--text);
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            flex-wrap: wrap;
+            padding: 16px 28px;
+            background: rgba(14, 22, 38, 0.88);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(43, 58, 85, 0.9);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 180px;
+        }
+
+        .brand-badge {
+            width: 12px;
+            height: 12px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--green), var(--blue));
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+        }
+
+        .brand-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: white;
+            letter-spacing: 0.2px;
+        }
+
+        .brand-subtitle {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #dbe7f7;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            background-color: rgba(56, 189, 248, 0.08);
+            color: var(--blue);
+            border-color: rgba(56, 189, 248, 0.18);
+        }
+
+        .nav-links a.export-link {
+            background-color: rgba(34, 197, 94, 0.1);
+            border-color: rgba(34, 197, 94, 0.18);
+        }
+
+        .nav-links a.export-link:hover {
+            color: var(--green);
+            background-color: rgba(34, 197, 94, 0.16);
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 28px;
+        }
+
+        .title {
+            font-size: 34px;
+            font-weight: 700;
+            margin: 6px 0 22px 0;
+            color: white;
+            letter-spacing: 0.2px;
+        }
+
+        .cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .card {
+            background: linear-gradient(180deg, rgba(27, 38, 59, 0.95), rgba(22, 32, 51, 0.95));
+            padding: 22px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            width: 220px;
+            box-shadow: var(--shadow);
+        }
+
+        .card h3 {
+            margin: 0 0 10px 0;
+            font-size: 15px;
+            color: var(--blue);
+        }
+
+        .card p {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .table-wrap,
+        .panel {
+            background: linear-gradient(180deg, rgba(27, 38, 59, 0.95), rgba(22, 32, 51, 0.95));
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: transparent;
+        }
+
+        table th,
+        table td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid rgba(43, 58, 85, 0.75);
+        }
+
+        table th {
+            background-color: rgba(51, 65, 85, 0.65);
+            color: #dbe7f7;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        table td {
+            color: #e5eefc;
+            font-size: 14px;
+        }
+
+        tr:hover td {
+            background-color: rgba(56, 189, 248, 0.03);
+        }
+
+        .high {
+            color: var(--red);
+            font-weight: 700;
+        }
+
+        .medium {
+            color: var(--orange);
+            font-weight: 700;
+        }
+
+        .low {
+            color: var(--green);
+            font-weight: 700;
+        }
+
+        .form-box {
+            max-width: 760px;
+            background: linear-gradient(180deg, rgba(27, 38, 59, 0.95), rgba(22, 32, 51, 0.95));
+            padding: 24px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: #dbe7f7;
+            font-size: 14px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background-color: rgba(11, 19, 36, 0.9);
+            color: white;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input::placeholder {
+            color: #7f8ea8;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: rgba(56, 189, 248, 0.7);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .checkbox-group input {
+            width: auto;
+            margin: 0;
+        }
+
+        button {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: white;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            transition: transform 0.15s ease, opacity 0.2s ease;
+            box-shadow: 0 8px 18px rgba(34, 197, 94, 0.2);
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            opacity: 0.96;
+        }
+
+        .action-link {
+            display: inline-block;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            text-decoration: none;
+            padding: 9px 13px;
+            border-radius: 12px;
+            margin-right: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: transform 0.15s ease, opacity 0.2s ease;
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.2);
+        }
+
+        .action-link:hover {
+            transform: translateY(-1px);
+            opacity: 0.96;
+        }
+
+        .delete-btn {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            box-shadow: 0 8px 18px rgba(239, 68, 68, 0.22);
+        }
+
+        .delete-btn:hover {
+            opacity: 0.96;
+        }
+
+        .action-form {
+            display: inline;
+        }
+
+        .success-box {
+            background-color: rgba(20, 83, 45, 0.9);
+            color: #dcfce7;
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        .error-box {
+            background-color: rgba(127, 29, 29, 0.9);
+            color: #fecaca;
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        @media (max-width: 1100px) {
+            .container {
+                padding: 22px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .filter-grid {
+                grid-template-columns: 1fr !important;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr !important;
+            }
+
+            .cards {
+                flex-direction: column;
+            }
+
+            .card {
+                width: 100%;
+            }
+
+            .title {
+                font-size: 28px;
+            }
+
+            .navbar {
+                padding: 14px 18px;
+            }
+
+            .container {
+                padding: 18px;
+            }
+
+            table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="brand">
+            <div class="brand-badge"></div>
+            <div>
+                <div class="brand-title">SecurePulse</div>
+                <div class="brand-subtitle">IoMT Security Monitoring Platform</div>
+            </div>
+        </div>
+
+        <div class="nav-links">
+            <a href="/">Dashboard</a>
+            <a href="/devices">Devices</a>
+            <a href="/alerts">Alerts</a>
+            <a href="/logs">Logs</a>
+            <a href="/timeline">Timeline</a>
+            <a href="/ioc-watchlist">IOC Watchlist</a>
+            <a href="/upload-logs">Upload Logs</a>
+            <a href="/add-device">Add Device</a>
+            <a href="/export/report" class="export-link">Export CSV</a>
+            <a href="/export/pdf" class="export-link">Export PDF</a>
+        </div>
+    </div>
+
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

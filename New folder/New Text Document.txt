@@ -1,0 +1,10 @@
+device_name,event_type,severity,source_ip,destination_ip,event_time
+Infusion Pump A1,failed_login,High,10.0.0.5,10.0.0.20,2026-04-15 10:15:00
+Infusion Pump A1,failed_login,High,10.0.0.5,10.0.0.20,2026-04-15 10:16:00
+Infusion Pump A1,failed_login,High,10.0.0.5,10.0.0.20,2026-04-15 10:17:00
+Infusion Pump A1,failed_login,High,10.0.0.5,10.0.0.20,2026-04-15 10:18:00
+Infusion Pump A1,failed_login,High,10.0.0.5,10.0.0.20,2026-04-15 10:19:00
+Telemetry Unit C3,unknown_connection,High,10.0.0.8,185.22.1.10,2026-04-15 11:02:00
+Vital Signs Monitor D4,malware_detected,High,10.0.0.12,172.16.0.7,2026-04-15 13:05:00
+Vital Signs Monitor D4,device_offline,Medium,10.0.0.12,172.16.0.7,2026-04-15 13:06:00
+Infusion Pump A1,firmware_change,Medium,10.0.0.5,10.0.0.20,2026-04-15 13:20:00

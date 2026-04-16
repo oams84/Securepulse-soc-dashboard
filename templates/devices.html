@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap; margin-bottom:22px;">
+    <div>
+        <div class="title" style="margin-bottom:8px;">Connected IoMT Devices</div>
+        <p class="muted" style="margin:0;">
+            Search, filter, and review device risk across your monitored medical asset inventory.
+        </p>
+    </div>
+
+    <div style="
+        background: linear-gradient(180deg, rgba(27, 38, 59, 0.95), rgba(22, 32, 51, 0.95));
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px 18px;
+        box-shadow: var(--shadow);
+        min-width: 180px;
+        text-align: center;
+    ">
+        <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Visible Devices</div>
+        <div style="font-size:28px; font-weight:700; color:white;">{{ devices|length }}</div>
+    </div>
+</div>
+
+<div class="form-box" style="max-width: 100%; margin-bottom: 26px;">
+    <form method="GET" action="{{ url_for('devices') }}">
+        <div class="filter-grid" style="
+            display:grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap:16px;
+            align-items:end;
+        ">
+            <div class="form-group" style="margin-bottom:0;">
+                <label for="search">Search</label>
+                <input
+                    type="text"
+                    id="search"
+                    name="search"
+                    placeholder="Search by device, type, or department"
+                    value="{{ search|default('') }}"
+                >
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+                <label for="risk">Risk Level</label>
+                <select id="risk" name="risk">
+                    <option value="">All Risk Levels</option>
+                    <option value="High" {% if risk_filter|default('') == "High" %}selected{% endif %}>High</option>
+                    <option value="Medium" {% if risk_filter|default('') == "Medium" %}selected{% endif %}>Medium</option>
+                    <option value="Low" {% if risk_filter|default('') == "Low" %}selected{% endif %}>Low</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    <option value="">All Statuses</option>
+                    <option value="Online" {% if status_filter|default('') == "Online" %}selected{% endif %}>Online</option>
+                    <option value="Offline" {% if status_filter|default('') == "Offline" %}selected{% endif %}>Offline</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+                <label for="department">Department</label>
+                <select id="department" name="department">
+                    <option value="">All Departments</option>
+                    {% for dept in departments|default([]) %}
+                        <option value="{{ dept }}" {% if department_filter|default('') == dept %}selected{% endif %}>
+                            {{ dept }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div style="margin-top: 18px; display: flex; gap: 12px; flex-wrap:wrap;">
+            <button type="submit">Apply Filters</button>
+            <a href="{{ url_for('devices') }}" class="action-link">Clear Filters</a>
+            <a href="{{ url_for('add_device') }}" class="action-link">Add New Device</a>
+        </div>
+    </form>
+</div>
+
+{% if devices %}
+<div class="table-wrap">
+    <table>
+        <tr>
+            <th>Device Name</th>
+            <th>Type</th>
+            <th>Department</th>
+            <th>Status</th>
+            <th>Risk Score</th>
+            <th>Risk Level</th>
+            <th>Actions</th>
+        </tr>
+
+        {% for device in devices %}
+        <tr>
+            <td>
+                <a href="{{ url_for('device_detail', device_id=device.id) }}"
+                   style="color:#38bdf8; text-decoration:none; font-weight:700;">
+                    {{ device.name }}
+                </a>
+            </td>
+            <td>{{ device.type }}</td>
+            <td>{{ device.department }}</td>
+            <td>
+                {% if device.status == "Online" %}
+                    <span style="background-color:#14532d; color:#bbf7d0; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:700;">
+                        Online
+                    </span>
+                {% else %}
+                    <span style="background-color:#7f1d1d; color:#fecaca; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:700;">
+                        Offline
+                    </span>
+                {% endif %}
+            </td>
+            <td>{{ device.risk_score }}</td>
+            <td>
+                {% if device.risk == "High" %}
+                    <span style="background-color:#7f1d1d; color:#fecaca; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:700;">
+                        High
+                    </span>
+                {% elif device.risk == "Medium" %}
+                    <span style="background-color:#78350f; color:#fde68a; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:700;">
+                        Medium
+                    </span>
+                {% else %}
+                    <span style="background-color:#14532d; color:#bbf7d0; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:700;">
+                        Low
+                    </span>
+                {% endif %}
+            </td>
+            <td style="white-space:nowrap;">
+                <a class="action-link" href="{{ url_for('edit_device', device_id=device.id) }}">Edit</a>
+
+                <form class="action-form" method="POST" action="{{ url_for('delete_device', device_id=device.id) }}">
+                    <button type="submit" class="delete-btn" onclick="return confirm('Delete this device?')">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% else %}
+<div class="panel" style="padding:28px;">
+    <h3 style="margin-top:0; color:#38bdf8;">No Devices Found</h3>
+    <p class="muted" style="margin-bottom:18px;">
+        No devices matched your current search or filter settings.
+    </p>
+    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <a href="{{ url_for('devices') }}" class="action-link">Clear Filters</a>
+        <a href="{{ url_for('add_device') }}" class="action-link">Add New Device</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

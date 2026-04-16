@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="title">{{ device.name }} Details</div>
+
+<div class="cards">
+    <div class="card">
+        <h3>Type</h3>
+        <p>{{ device.type }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Department</h3>
+        <p>{{ device.department }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Status</h3>
+        <p>{{ device.status }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Risk</h3>
+        <p class="{{ device.risk.lower() }}">{{ device.risk }} ({{ device.risk_score }})</p>
+    </div>
+</div>
+
+<h3 style="margin-top:30px;">Risk Factors</h3>
+<ul>
+    {% if device.outdated_firmware %}
+        <li>Outdated Firmware</li>
+    {% endif %}
+    {% if device.failed_logins > 0 %}
+        <li>{{ device.failed_logins }} Failed Logins</li>
+    {% endif %}
+    {% if device.unknown_ip %}
+        <li>Unknown Connection</li>
+    {% endif %}
+</ul>
+
+<h3 style="margin-top:30px;">Alerts</h3>
+<table>
+<tr><th>Alert</th><th>Severity</th></tr>
+{% for a in alerts %}
+<tr>
+    <td>{{ a.alert }}</td>
+    <td class="{{ a.severity.lower() }}">{{ a.severity }}</td>
+</tr>
+{% endfor %}
+</table>
+
+<h3 style="margin-top:30px;">Logs</h3>
+<table>
+<tr>
+    <th>Time</th>
+    <th>Event</th>
+    <th>Severity</th>
+    <th>Source</th>
+    <th>Destination</th>
+</tr>
+
+{% for log in logs %}
+<tr>
+    <td>{{ log.event_time }}</td>
+    <td>{{ log.event_type }}</td>
+    <td class="{{ log.severity.lower() }}">{{ log.severity }}</td>
+    <td>{{ log.source_ip }}</td>
+    <td>{{ log.destination_ip }}</td>
+</tr>
+{% endfor %}
+</table>
+
+{% endblock %}

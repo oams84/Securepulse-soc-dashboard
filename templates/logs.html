@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="title">Uploaded Log Events</div>
+
+    <div style="margin-bottom: 20px; display: flex; gap: 12px;">
+        <a href="{{ url_for('upload_logs') }}" class="action-link">Upload More Logs</a>
+
+        <form method="POST" action="{{ url_for('clear_logs') }}" class="action-form">
+            <button type="submit" class="delete-btn" onclick="return confirm('Delete all logs?')">Clear All Logs</button>
+        </form>
+    </div>
+
+    <table>
+        <tr>
+            <th>Time</th>
+            <th>Device</th>
+            <th>Event Type</th>
+            <th>Severity</th>
+            <th>Source IP</th>
+            <th>Destination IP</th>
+        </tr>
+
+        {% for log in logs %}
+        <tr>
+            <td>{{ log.event_time }}</td>
+            <td>{{ log.device_name }}</td>
+            <td>{{ log.event_type }}</td>
+            <td class="{{ log.severity.lower() }}">{{ log.severity }}</td>
+            <td>{{ log.source_ip }}</td>
+            <td>{{ log.destination_ip }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    {% if not logs %}
+        <p style="margin-top: 20px; color: #cbd5e1;">No logs uploaded yet.</p>
+    {% endif %}
+{% endblock %}

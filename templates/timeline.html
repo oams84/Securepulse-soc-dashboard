@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="title">Device Activity Timeline</div>
+
+<div class="form-box" style="max-width: 100%; margin-bottom: 25px;">
+    <form method="GET" action="{{ url_for('timeline') }}">
+        <div class="form-group">
+            <label for="device">Select Device</label>
+            <select id="device" name="device">
+                {% for name in device_names %}
+                    <option value="{{ name }}" {% if name == selected_device %}selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit">View Timeline</button>
+    </form>
+</div>
+
+<div style="background-color: #1e293b; padding: 20px; border-radius: 12px; margin-bottom: 30px;">
+    <h3 style="margin-top: 0; color: #38bdf8;">Severity Timeline for {{ selected_device }}</h3>
+    <p style="color:#cbd5e1; margin-top:0;">
+        Low = 1, Medium = 2, High = 3
+    </p>
+    <canvas id="timelineChart" style="max-height: 350px;"></canvas>
+</div>
+
+<div>
+    <h3 style="color:#38bdf8;">Recent Logs for {{ selected_device }}</h3>
+    <table>
+        <tr>
+            <th>Time</th>
+            <th>Event Type</th>
+            <th>Severity</th>
+            <th>Source IP</th>
+            <th>Destination IP</th>
+        </tr>
+
+        {% for log in device_logs %}
+        <tr>
+            <td>{{ log.event_time }}</td>
+            <td>{{ log.event_type }}</td>
+            <td class="{{ log.severity.lower() }}">{{ log.severity }}</td>
+            <td>{{ log.source_ip }}</td>
+            <td>{{ log.destination_ip }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    {% if not device_logs %}
+        <p style="margin-top: 20px; color: #cbd5e1;">No logs found for this device.</p>
+    {% endif %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const timelineLabels = {{ timeline_labels | tojson }};
+    const timelineValues = {{ timeline_values | tojson }};
+    const timelineColors = {{ timeline_colors | tojson }};
+
+    new Chart(document.getElementById("timelineChart"), {
+        type: "line",
+        data: {
+            labels: timelineLabels,
+            datasets: [{
+                label: "Severity Over Time",
+                data: timelineValues,
+                borderColor: "#38bdf8",
+                backgroundColor: "#38bdf8",
+                pointBackgroundColor: timelineColors,
+                pointBorderColor: timelineColors,
+                pointRadius: 6,
+                tension: 0.2,
+                fill: false
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "white"
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { color: "white" },
+                    grid: { color: "#334155" }
+                },
+                y: {
+                    min: 1,
+                    max: 3,
+                    ticks: {
+                        color: "white",
+                        stepSize: 1,
+                        callback: function(value) {
+                            if (value === 1) return "Low";
+                            if (value === 2) return "Medium";
+                            if (value === 3) return "High";
+                            return value;
+                        }
+                    },
+                    grid: { color: "#334155" }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
